@@ -1,0 +1,20 @@
+{
+  "name": "acoustic-watch-server",
+  "version": "1.0.0",
+  "description": "Акустична варта — API датчиків шуму",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
