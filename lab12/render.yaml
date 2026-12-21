@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: acoustic-guard-api
+    runtime: node
+    rootDir: lab_12
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 24.22.1
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DB
+        value: acoustic_guard
+      - key: SEED_ON_START
+        value: 'true'
+      - key: CORS_ORIGIN
+        value: http://localhost:4200

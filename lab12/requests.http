@@ -1,0 +1,66 @@
+@host = http://localhost:3000
+@base = {{host}}/api/sensors
+
+GET {{host}}/health
+
+###
+GET {{base}}
+
+###
+GET {{base}}?status=active&location=Львів
+
+###
+GET {{base}}?minBattery=20&maxBattery=80&sort=noiseLevel&order=desc&page=2&limit=10
+
+###
+GET {{base}}/search?location=Львів&minNoise=40&page=1&limit=5
+
+###
+GET {{base}}/statistics/summary
+
+###
+GET {{base}}/statistics/by-location
+
+###
+GET {{base}}/statistics/by-status
+
+###
+GET {{base}}/statistics/low-battery
+
+###
+GET {{base}}/statistics/top-noise?limit=5
+
+###
+# @name create
+POST {{base}}
+Content-Type: application/json
+
+{"name":"Demo-test","location":"Львів","batteryLevel":50,"noiseLevel":45}
+
+###
+@id = {{create.response.body.$._id}}
+GET {{base}}/{{id}}
+
+###
+PUT {{base}}/{{id}}
+Content-Type: application/json
+
+{"name":"Demo-test","location":"Львів","batteryLevel":75,"noiseLevel":45,"status":"active","isOnline":true}
+
+###
+PATCH {{base}}/{{id}}
+Content-Type: application/json
+
+{"batteryLevel":15}
+
+###
+DELETE {{base}}/{{id}}
+
+###
+GET {{base}}/{{id}}
+
+###
+GET {{base}}/abc
+
+###
+GET {{base}}?minNoise=80&maxNoise=20
