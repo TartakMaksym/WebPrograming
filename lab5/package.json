@@ -1,0 +1,14 @@
+{
+  "name": "acoustic-watch-lab5",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Лабораторна робота №5 — система класів Акустична варта",
+  "scripts": {
+    "sass": "sass --watch scss/main.scss:css/main.css",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "sass": "^1.77.0"
+  },
+  "type": "module"
+}
