@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Акустична варта — адаптивний моніторинг</title>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/sensors.css">
+    <link rel="stylesheet" href="css/active-sensors.css">
+    <script defer src="./dist/models.js"></script>
+    <script defer src="./dist/monitoring.js"></script>
+    <script defer src="./dist/sensors.js"></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="#top">
+                <span class="brand-mark" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span><span></span>
+                </span>
+                <span>
+                    <strong>Акустична варта</strong>
+                    <small>місто під контролем звуку</small>
+                </span>
+            </a>
+
+            <nav class="main-nav" aria-label="Основна навігація">
+                <a class="active" href="#monitoring">Моніторинг</a>
+                <a href="#active-sensors">Сенсори</a>
+                <a href="#directions">Послуги</a>
+                <a href="#measurements">Дані</a>
+                <a href="#order">Замовити</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="top">
+        <section class="hero">
+            <div class="container hero-grid">
+                <div class="hero-copy">
+                    <p class="eyebrow">URBAN SOUND CONTROL / 24·7</p>
+                    <h1>Місто має свій голос.<br><span>Ми вимірюємо його.</span></h1>
+                    <p class="hero-text">
+                        Встановлюємо акустичні датчики, збираємо показники
+                        та перетворюємо шум міста на зрозумілі дані для бізнесу,
+                        житлових комплексів і громад.
+                    </p>
+                    <div class="hero-actions">
+                        <a class="btn btn-primary" href="#order">Замовити моніторинг</a>
+                        <a class="btn btn-ghost" href="#measurements">Переглянути дані</a>
+                    </div>
+                </div>
+
+                <div class="sensor-scene" aria-label="Декоративна схема акустичного датчика">
+                    <div class="skyline skyline-back"></div>
+                    <div class="skyline skyline-front"></div>
+                    <div class="sound-rings">
+                        <i></i><i></i><i></i>
+                    </div>
+                    <div class="sensor-device">
+                        <div class="sensor-head"></div>
+                        <div class="sensor-body">
+                            <b>AW</b>
+                            <small>LIVE</small>
+                            <em></em>
+                        </div>
+                        <div class="sensor-leg"></div>
+                    </div>
+                    <div class="live-chip"><span></span> SENSOR ONLINE</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="monitoring">
+            <div class="container">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">LIVE MONITORING</p>
+                        <h2>Поточний моніторинг</h2>
+                    </div>
+                    <span class="date-pill">Навчальна мережа · Львів</span>
+                </div>
+                <div class="source-panel">
+                    <div class="source-line">
+                        <p id="source-status" role="status">Завантаження…</p>
+                        <button id="reload" type="button">Оновити дані</button>
+                    </div>
+                    <details id="settings">
+                        <summary>Підключити MockAPI</summary>
+                        <form action="#monitoring" method="get" id="source-form">
+                            <label for="endpoint">Повна адреса ресурсу /api/v1/sensors</label>
+                            <input type="url" id="endpoint" name="api" required placeholder="https://…mockapi.io/api/v1/sensors">
+                            <button type="submit">Підключити</button>
+                            <a href="?api=#monitoring">Повернути початкові дані</a>
+                        </form>
+                    </details>
+                </div>
+                <div class="monitor-grid summary" aria-live="polite">
+                    <article class="stat-card"><span>Точки контролю</span><strong id="total"></strong></article>
+                    <article class="stat-card accent-card"><span>Середній рівень мережі</span><strong id="average"></strong></article>
+                    <article class="stat-card"><span>Критичні датчики</span><strong id="critical-count"></strong></article>
+                </div>
+                <details class="tools">
+                    <summary>Пошук за ID та внесення вимірювань</summary>
+                    <form id="filters">
+                        <input type="search" id="search" aria-label="Пошук за ID" placeholder="ID датчика, напр. 2">
+                        <select id="district" aria-label="Район"><option value="">Усі райони</option></select>
+                        <label><input id="critical" type="checkbox"> Лише критичні</label>
+                        <button type="reset">Скинути фільтри</button>
+                    </form>
+                    <div class="monitor-grid sensors" id="cards"></div>
+                    <p id="feedback" role="status"></p>
+                </details>
+                <noscript>Для роботи моніторингу увімкніть JavaScript.</noscript>
+            </div>
+        </section>
+
+        <section class="container active-sensors" id="active-sensors" aria-labelledby="sensors-heading">
+            <h2 id="sensors-heading">Активні сенсори</h2>
+            <p>Статус active або inactive показує стан датчика. Колір показника відповідає рівню шуму.</p>
+            <div class="sensor-filters">
+                <label class="district-label">Район
+                    <select id="district-filter">
+                        <option value="all">Усі райони</option>
+                    </select>
+                </label>
+                <label class="critical-label">
+                    <input type="checkbox" id="critical-filter"> Тільки критичні
+                </label>
+                <small>Фільтри застосовуються автоматично після зміни значення.</small>
+            </div>
+            <div id="sensors" class="sensor-list sensors__list" aria-live="polite"></div>
+        </section>
+
+        <section class="section section-soft" id="directions">
+            <div class="container">
+                <div class="section-heading compact">
+                    <div>
+                        <p class="eyebrow">WHAT WE DO</p>
+                        <h2>Напрями роботи</h2>
+                    </div>
+                    <p class="heading-note">Один сервіс — від вимірювання до звіту.</p>
+                </div>
+
+                <div class="service-list">
+                    <article class="service-card">
+                        <span class="service-number">01</span>
+                        <h3>Житлові райони</h3>
+                        <p>Визначаємо джерела шуму біля будинків та аналізуємо добову динаміку.</p>
+                        <a href="#order">Детальніше →</a>
+                    </article>
+
+                    <article class="service-card featured">
+                        <span class="service-number">02</span>
+                        <h3>Будівництво</h3>
+                        <p>Контролюємо шум будівельних майданчиків і формуємо зрозумілий звіт.</p>
+                        <a href="#order">Детальніше →</a>
+                    </article>
+
+                    <article class="service-card">
+                        <span class="service-number">03</span>
+                        <h3>Транспорт</h3>
+                        <p>Порівнюємо показники біля доріг, перехресть і громадського транспорту.</p>
+                        <a href="#order">Детальніше →</a>
+                    </article>
+
+                    <article class="service-card">
+                        <span class="service-number">04</span>
+                        <h3>Події</h3>
+                        <p>Тимчасовий моніторинг концертів, фестивалів та інших масових заходів.</p>
+                        <a href="#order">Детальніше →</a>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="measurements">
+            <div class="container measurements-layout">
+                <div>
+                    <p class="eyebrow">RECENT READINGS</p>
+                    <h2>Останні вимірювання</h2>
+                    <p class="subtext">До 10 останніх показників за цей сеанс.</p>
+                </div>
+
+                <div class="table-wrap measurement-box">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Час</th>
+                                <th>Локація</th>
+                                <th>Рівень</th>
+                                <th>Стан</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="container">
+                <aside class="warning" id="warning" hidden>
+                    <span class="warning-icon">!</span>
+                    <div>
+                        <strong>Критичний рівень шуму</strong>
+                        <p></p>
+                    </div>
+                    
+                </aside>
+            </div>
+        </section>
+
+        <section class="section order-section" id="order">
+            <div class="container order-grid">
+                <div class="order-info">
+                    <p class="eyebrow">REQUEST A STUDY</p>
+                    <h2>Потрібне точне вимірювання?</h2>
+                    <p>
+                        Опишіть об'єкт, і команда підготує пропозицію щодо кількості
+                        датчиків, тривалості моніторингу та формату звіту.
+                    </p>
+                    <div class="contact-note">
+                        <span>01</span>
+                        <div><b>Польовий виїзд</b><small>встановлення обладнання на об'єкті</small></div>
+                    </div>
+                    <div class="contact-note">
+                        <span>02</span>
+                        <div><b>Аналітика</b><small>обробка показників і підсумковий звіт</small></div>
+                    </div>
+                </div>
+
+                <form class="order-form">
+                    <div class="form-row">
+                        <label>
+                            Ім'я *
+                            <input type="text" name="name" placeholder="Ваше ім'я" required>
+                        </label>
+                        <label>
+                            Email *
+                            <input type="email" name="email" placeholder="name@example.com" required>
+                        </label>
+                    </div>
+
+                    <div class="form-row">
+                        <label>
+                            Тип об'єкта *
+                            <select name="object" required>
+                                <option value="">Оберіть тип</option>
+                                <option>Житловий комплекс</option>
+                                <option>Офісний центр</option>
+                                <option>Підприємство</option>
+                                <option>Міський простір</option>
+                                <option>Масовий захід</option>
+                            </select>
+                        </label>
+                        <label>
+                            Бажаний період
+                            <input type="text" name="period" placeholder="наприклад, 10–12 жовтня">
+                        </label>
+                    </div>
+
+                    <label>
+                        Опис завдання
+                        <textarea name="description" rows="5" placeholder="Коротко опишіть, що потрібно виміряти..."></textarea>
+                    </label>
+
+                    <button class="btn btn-primary submit-btn" type="submit">Надіслати заявку</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <div>
+                <strong>Акустична варта</strong>
+                <span>Міський звук у вимірюваних даних.</span>
+            </div>
+            <div class="footer-links">
+                <a href="#monitoring">Моніторинг</a>
+                <a href="#directions">Послуги</a>
+                <a href="#measurements">Дані</a>
+                <a href="#order">Контакти</a>
+            </div>
+            <small>© 2026 Акустична варта</small>
+        </div>
+    </footer>
+    <script type="application/json" id="offline-data">
+[
+  { "id": "1", "name": "Сенсор Центр", "district": "Галицький", "noiseLevel": 72, "status": "active" },
+  { "id": "2", "name": "Сенсор Сихів", "district": "Сихівський", "noiseLevel": 58, "status": "active" },
+  { "id": "3", "name": "Сенсор Левандівка", "district": "Залізничний", "noiseLevel": 76, "status": "inactive" },
+  { "id": "4", "name": "Сенсор Підзамче", "district": "Шевченківський", "noiseLevel": 69, "status": "active" },
+  { "id": "5", "name": "Сенсор Личаків", "district": "Личаківський", "noiseLevel": 81, "status": "active" },
+  { "id": "6", "name": "Сенсор Наукова", "district": "Франківський", "noiseLevel": 64, "status": "inactive" }
+]
+    </script>
+</body>
+</html>

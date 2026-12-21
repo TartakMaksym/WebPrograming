@@ -1,0 +1,16 @@
+{
+  "name": "acoustic-watch-lab8",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Лабораторна робота №8 — робота з даними API на TypeScript",
+  "scripts": {
+    "sass": "sass --watch scss/main.scss:css/main.css",
+    "test": "node --test",
+    "build": "tsc",
+    "watch": "tsc --watch"
+  },
+  "devDependencies": {
+    "sass": "^1.77.0",
+    "typescript": "^5.9.3"
+  }
+}
