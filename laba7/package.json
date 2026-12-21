@@ -1,0 +1,16 @@
+{
+  "name": "acoustic-watch-lab7",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Лабораторна робота №7 — завантаження даних сенсорів через API",
+  "scripts": {
+    "sass": "sass --watch scss/main.scss:css/main.css",
+    "test": "node --test",
+    "build": "esbuild js/app.js --bundle --format=iife --charset=utf8 --outfile=js/bundle.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "sass": "^1.77.0"
+  },
+  "type": "module"
+}
