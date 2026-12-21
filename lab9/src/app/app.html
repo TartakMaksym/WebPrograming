@@ -1,0 +1,56 @@
+<header>
+  <div class="wrap">
+    <div class="city"><i aria-hidden="true"></i> ЛЬВІВ · МОНІТОРИНГ ШУМУ</div>
+    <h1>Акустична варта</h1>
+    <p>Список датчиків міського шуму</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <form class="sensor-form" (ngSubmit)="addSensor()" novalidate>
+    <h2>Новий датчик</h2>
+    <div class="fields">
+      <label>Назва датчика
+        <input name="name" [(ngModel)]="newName" maxlength="70" placeholder="Сенсор Підзамче" required>
+      </label>
+      <label>Район
+        <input name="district" [(ngModel)]="newDistrict" maxlength="60" placeholder="Шевченківський" required>
+      </label>
+      <label>Рівень шуму, дБ
+        <input name="noise" type="number" [(ngModel)]="newNoiseLevel" min="0" max="200" step="any" placeholder="0–200" required>
+      </label>
+      <button class="add" type="submit">Додати датчик</button>
+    </div>
+    @if (message) { <p role="alert">{{ message }}</p> }
+  </form>
+
+  <div class="heading">
+    <h2>Датчики міста</h2>
+    <span aria-live="polite">Активні <b>{{ activeCount }} з {{ sensors.length }}</b></span>
+  </div>
+  <section class="sensor-list" aria-label="Датчики міста">
+    @for (sensor of sensors; track sensor.id) {
+      <article class="sensor-card" [class.inactive]="sensor.status === 'inactive'">
+        <div class="meta">
+          <span>NS-{{ sensor.id < 10 ? '0' : '' }}{{ sensor.id }}</span>
+          <strong aria-label="Статус">{{ sensor.status }}</strong>
+        </div>
+        <h3>{{ sensor.name }}</h3>
+        <p>Район: {{ sensor.district }}</p>
+        <div class="reading">
+          <div>Рівень шуму <b>{{ sensor.noiseLevel }} <small>дБ</small></b></div>
+          <svg viewBox="0 0 56 36" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 16v4m6-10v16m6-12v8m6-19v30m6-24v18m6-20v22m6-15v8m6-12v16m6-10v4"/>
+          </svg>
+        </div>
+        <div class="actions">
+          <button type="button" (click)="toggleStatus(sensor.id)">Змінити статус</button>
+          <button class="delete" type="button" (click)="deleteSensor(sensor.id)">Видалити</button>
+        </div>
+      </article>
+    } @empty {
+      <p class="empty">Список порожній. Додайте датчик у формі вище.</p>
+    }
+  </section>
+  <footer>Після оновлення сторінки відновляться три початкові датчики.</footer>
+</main>
