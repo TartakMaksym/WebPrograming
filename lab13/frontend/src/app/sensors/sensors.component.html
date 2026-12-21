@@ -1,0 +1,56 @@
+<header><div class="wrap bar">
+  <div><p class="kicker">МОНІТОРИНГ МІСЬКОГО ШУМУ</p><h1>Акустична варта</h1></div>
+  <button (click)="reload()" [disabled]="busy()">Оновити</button>
+</div></header>
+<main class="wrap">
+  <section class="stats" aria-label="Статистика мережі">
+    <div>Усі датчики<b>{{summary()?.total ?? '—'}}</b></div>
+    <div>Активні<b>{{summary()?.active ?? '—'}}</b></div>
+    <div>Неактивні<b>{{summary()?.inactive ?? '—'}}</b></div>
+    <div>Заряд &lt; 20%<b class="low">{{summary()?.lowBattery ?? '—'}}</b></div>
+    <div>Сер. заряд<b>{{(summary()?.avgBattery | number:'1.0-1') ?? '—'}} %</b></div>
+    <div>Сер. шум<b>{{(summary()?.avgNoise | number:'1.0-1') ?? '—'}} дБ</b></div>
+    <div>Макс. шум<b>{{summary()?.maxNoise ?? '—'}} дБ</b></div>
+  </section>
+  @if (error()) { <p class="alert" role="alert">{{error()}} <button (click)="reload()">Оновити</button></p> }
+  <form id="editor" #form="ngForm" (ngSubmit)="form.valid && save()">
+    <h2>{{editing() ? 'Редагування датчика' : 'Новий датчик'}}</h2>
+    <fieldset [disabled]="busy()">
+      <label>Назва<input name="name" [(ngModel)]="draft.name" required maxlength="100" pattern=".*\S.*" placeholder="Сенсор Парк"></label>
+      <label>Місто<input name="location" [(ngModel)]="draft.location" required maxlength="100" pattern=".*\S.*" placeholder="Львів"></label>
+      <label>Район<input name="district" [(ngModel)]="draft.district" maxlength="100" placeholder="Необов’язково"></label>
+      <label>Статус<select name="status" [(ngModel)]="draft.status"><option>active</option><option>inactive</option><option>maintenance</option></select></label>
+      <label>Заряд, %<input name="batteryLevel" type="number" required min="0" max="100" step="any" [(ngModel)]="draft.batteryLevel"></label>
+      <label>Шум, дБ<input name="noiseLevel" type="number" required min="0" max="140" step="any" [(ngModel)]="draft.noiseLevel"></label>
+    </fieldset>
+    <div class="bar controls">
+      <label class="check"><input type="checkbox" name="online" [(ngModel)]="draft.isOnline" [disabled]="busy()"> Онлайн</label>
+      @if (form.invalid && form.dirty) { <small class="low">Заповніть назву й місто. Заряд 0–100%, шум 0–140 дБ.</small> }
+      <div>@if (editing()) { <button type="button" (click)="cancel()" [disabled]="busy()">Скасувати</button> }
+      <button class="primary" [disabled]="busy() || !form.valid">{{editing() ? 'Зберегти' : 'Додати датчик'}}</button></div>
+    </div>
+  </form>
+  <section class="panel">
+    <div class="bar"><h2>Датчики</h2><span aria-live="polite">{{busy() ? 'Завантаження…' : 'Показано ' + rows().length + ' із ' + total()}}</span></div>
+    <form id="filters" (ngSubmit)="reload()">
+      <label>Пошук<input name="search" [(ngModel)]="filters.search" maxlength="100" placeholder="Назва або місто"></label>
+      <label>Місто<input name="city" [(ngModel)]="filters.location" maxlength="100" placeholder="Усі міста"></label>
+      <label>Статус<select name="filterStatus" [(ngModel)]="filters.status"><option value="">Усі статуси</option><option>active</option><option>inactive</option><option>maintenance</option></select></label>
+      <label>Сортування<select name="sort" [disabled]="busy()" [ngModel]="filters.sort" (ngModelChange)="filters.sort=$event; reload()"><option value="createdAt">Спершу нові</option><option value="batteryLevel">Заряд ↓</option><option value="noiseLevel">Шум ↓</option></select></label>
+      <button class="primary" [disabled]="busy()">Знайти</button>
+      <button type="button" (click)="clearFilters()" [disabled]="busy()">Скинути</button>
+    </form>
+    <div class="scroll"><table>
+      <thead><tr><th>Датчик</th><th>Місто / район</th><th>Статус</th><th>Зв’язок</th><th>Заряд</th><th>Шум</th><th>Дії</th></tr></thead>
+      <tbody>
+        @for (s of rows(); track s._id) {
+          <tr><td><b>{{s.name}}</b></td><td>{{s.location}}<small>{{s.district}}</small></td>
+          <td><span class="tag" [attr.data-status]="s.status">{{s.status}}</span></td>
+          <td>{{s.isOnline ? 'Онлайн' : 'Офлайн'}}</td><td [class.low]="s.batteryLevel < 20">{{s.batteryLevel}}%</td>
+          <td>{{s.noiseLevel}} дБ</td><td><button (click)="edit(s)" [disabled]="busy()">Змінити</button>
+          <button class="delete" (click)="remove(s)" [disabled]="busy()">Видалити</button></td></tr>
+        } @empty { @if (!busy() && !error()) { <tr><td colspan="7">Записів не знайдено</td></tr> } }
+      </tbody>
+    </table></div>
+  </section>
+</main>
